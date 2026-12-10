@@ -84,6 +84,7 @@ declare function pm:parse($odd as element(), $modules as array(*), $output as xs
                     })
                 }
                 <import-module prefix="css" uri="http://www.tei-c.org/tei-simple/xquery/css"/>
+                <import-module prefix="frag" uri="http://www.tei-c.org/tei-simple/xquery/fragments"/>
                 { pm:import-modules($modules) }
                 { pm:declare-behaviour-functions($odd, $output) }
                 { pm:declare-template-functions($odd, $output) }
@@ -259,6 +260,21 @@ return
         util:node-by-id($parameters?root, $id)
     else
         $elem</body>
+            </function>
+            <function name="model:milestone-chunk">
+                <param>$start as node()</param>
+                <param>$milestones as node()*</param>
+                <param>$scope as node()*</param>
+                <body>
+frag:milestone-chunk($start, $milestones, $scope)</body>
+            </function>
+            <function name="model:milestone-chunk">
+                <param>$start as node()</param>
+                <param>$milestones as node()*</param>
+                <param>$scope as node()*</param>
+                <param>$wrapper as xs:string?</param>
+                <body>
+frag:milestone-chunk($start, $milestones, $scope, $wrapper)</body>
             </function>
             <function name="model:process-annotation">
                 <param>$html</param>

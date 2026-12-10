@@ -29,8 +29,12 @@ function tmodel:parse-generates-web-module() as xs:boolean {
   let $code := $res?code
   return contains($code, 'module namespace model="http://www.tei-c.org/pm/models/MyOdd/web"') and
          contains($code, 'import module namespace css="http://www.tei-c.org/tei-simple/xquery/css"') and
+         contains($code, 'import module namespace frag="http://www.tei-c.org/tei-simple/xquery/fragments"') and
          contains($code, 'import module namespace html="http://www.tei-c.org/tei-simple/xquery/functions"') and
          contains($code, 'declare function model:transform') and
+         contains($code, 'declare function model:milestone-chunk') and
+         contains($code, 'frag:milestone-chunk($start, $milestones, $scope)') and
+         contains($code, 'frag:milestone-chunk($start, $milestones, $scope, $wrapper)') and
          contains($code, '"odd": "MyOdd.odd"')
 };
 
