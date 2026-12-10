@@ -13,14 +13,17 @@
         <change version="6.2.0">
             <ul xmlns="http://www.w3.org/1999/xhtml">
                 <li>Feature: add <code>model:milestone-chunk($start, $milestones, $scope)</code>
-                    for use in ODD parameter expressions. Returns a well-formed XML fragment for
-                    content strictly between the start node and the first following milestone within
-                    the scope (both endpoints exclusive). The reconstructed scope tree is wrapped in
-                    a <code>div</code> (same namespace as <code>$start</code>) that copies the start
-                    node's attributes, including <code>@xml:id</code>. Implementation lives in the
+                    and <code>model:milestone-chunk($start, $milestones, $scope, $wrapper)</code>
+                    for use in ODD parameter expressions. Returns a well-formed XML fragment from
+                    the start node through the first following milestone within the scope (end
+                    exclusive). By default the start milestone is included and the result is the
+                    reconstructed scope tree with no extra wrapper (classic wiki /
+                    <code>nav:milestone-chunk</code> behaviour). A non-empty <code>$wrapper</code>
+                    local name excludes the start milestone and wraps the fragment in an element of
+                    that name (same namespace as <code>$start</code>) copying the start node's
+                    attributes, including <code>@xml:id</code>. Implementation lives in the
                     <code>frag</code> module (<code>fragments.xql</code>), imported into every
-                    generated ODD module. Differs from classic wiki /
-                    <code>nav:milestone-chunk</code>, which include the start milestone.</li>
+                    generated ODD module.</li>
             </ul>
         </change>
         <change version="6.1.2">

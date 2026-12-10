@@ -268,6 +268,14 @@ return
                 <body>
 frag:milestone-chunk($start, $milestones, $scope)</body>
             </function>
+            <function name="model:milestone-chunk">
+                <param>$start as node()</param>
+                <param>$milestones as node()*</param>
+                <param>$scope as node()*</param>
+                <param>$wrapper as xs:string?</param>
+                <body>
+frag:milestone-chunk($start, $milestones, $scope, $wrapper)</body>
+            </function>
             <function name="model:process-annotation">
                 <param>$html</param>
                 <param>$context as node()</param>

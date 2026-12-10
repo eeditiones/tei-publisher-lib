@@ -57,7 +57,7 @@ declare
     %test:assertTrue
 function tfrag:chunk-between-adjacent-pbs() as xs:boolean {
     let $start := $tfrag:doc//tei:pb[@xml:id = 'body.pb1']
-    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $start/ancestor::tei:text)
+    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $start/ancestor::tei:text, "div")
     let $ids := tfrag:ids($chunk)
     return
         $chunk/self::tei:div and
@@ -77,7 +77,7 @@ declare
     %test:assertTrue
 function tfrag:chunk-excludes-both-endpoints-wraps-start-attrs() as xs:boolean {
     let $start := $tfrag:doc//tei:pb[@xml:id = 'front.pb1']
-    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $start/ancestor::tei:front)
+    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $start/ancestor::tei:front, "div")
     let $ids := tfrag:ids($chunk)
     return
         $chunk/self::tei:div and
@@ -97,7 +97,7 @@ function tfrag:scope-limits-end-selection() as xs:boolean {
     (: Within front only: after front.pb2 there is no following pb in front,
        so the chunk runs to the end of front even though body.pb1 follows in the document. :)
     let $start := $tfrag:doc//tei:pb[@xml:id = 'front.pb2']
-    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $start/ancestor::tei:front)
+    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $start/ancestor::tei:front, "div")
     let $ids := tfrag:ids($chunk)
     return
         $chunk/self::tei:div and
@@ -113,7 +113,7 @@ declare
     %test:assertTrue
 function tfrag:last-milestone-uses-full-scope() as xs:boolean {
     let $start := $tfrag:doc//tei:pb[@xml:id = 'back.pb1']
-    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $start/ancestor::tei:text)
+    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $start/ancestor::tei:text, "div")
     let $ids := tfrag:ids($chunk)
     return
         $chunk/self::tei:div and
@@ -128,7 +128,7 @@ declare
     %test:assertTrue
 function tfrag:nested-ancestors-are-rebuilt() as xs:boolean {
     let $start := $tfrag:doc//tei:pb[@xml:id = 'body.pb2']
-    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $start/ancestor::tei:body)
+    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $start/ancestor::tei:body, "div")
     return
         $chunk/self::tei:div/@xml:id = 'body.pb2' and
         exists($chunk/tei:body/tei:div[@xml:id = 'body.1']/tei:div[@xml:id = 'body.1.1']) and
@@ -141,7 +141,7 @@ declare
     %test:assertTrue
 function tfrag:following-pb-across-divs-within-text() as xs:boolean {
     let $start := $tfrag:doc//tei:pb[@xml:id = 'body.pb3']
-    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $start/ancestor::tei:text)
+    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $start/ancestor::tei:text, "div")
     let $ids := tfrag:ids($chunk)
     return
         $chunk/@xml:id = 'body.pb3' and
@@ -159,9 +159,8 @@ declare
     %test:assertTrue
 function tfrag:deep-lca-still-rooted-at-scope() as xs:boolean {
     let $start := $tfrag:doc//tei:pb[@xml:id = 'body.pb1']
-    let $end := $tfrag:doc//tei:pb[@xml:id = 'body.pb2']
     let $scope := $start/ancestor::tei:text
-    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $scope)
+    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $scope, "div")
     return
         exists($chunk/tei:text/tei:body/tei:div[@xml:id = 'body.1']) and
         empty($chunk/tei:text/tei:front) and
@@ -173,4 +172,51 @@ function tfrag:deep-lca-still-rooted-at-scope() as xs:boolean {
         empty($chunk//tei:p[@xml:id = 'body.p3']) and
         (: LCA is body.1; shallow wrap must not invent sibling divs under body :)
         empty($chunk/tei:text/tei:body/tei:div[@xml:id = 'body.2'])
+};
+
+(:~
+ : Default (no wrapper): start is included, result is rooted at scope, no attr-copy wrapper.
+ :)
+declare
+    %test:assertTrue
+function tfrag:default-includes-start-no-wrapper() as xs:boolean {
+    let $start := $tfrag:doc//tei:pb[@xml:id = 'body.pb1']
+    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $start/ancestor::tei:text)
+    let $ids := tfrag:ids($chunk)
+    return
+        $chunk/self::tei:text and
+        empty($chunk/@xml:id) and
+        exists($chunk//tei:pb[@xml:id = 'body.pb1']) and
+        empty($chunk//tei:pb[@xml:id = 'body.pb2']) and
+        'body.p1' = $ids and
+        'body.p2' = $ids and
+        not('body.p3' = $ids) and
+        empty($chunk/tei:front) and
+        empty($chunk/tei:back)
+};
+
+declare
+    %test:assertTrue
+function tfrag:default-includes-start-within-front() as xs:boolean {
+    let $start := $tfrag:doc//tei:pb[@xml:id = 'front.pb1']
+    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $start/ancestor::tei:front)
+    return
+        $chunk/self::tei:front and
+        exists($chunk//tei:pb[@xml:id = 'front.pb1']) and
+        empty($chunk//tei:pb[@xml:id = 'front.pb2']) and
+        exists($chunk//tei:p[@xml:id = 'front.p1']) and
+        empty($chunk//tei:p[@xml:id = 'front.p2'])
+};
+
+declare
+    %test:assertTrue
+function tfrag:custom-wrapper-name() as xs:boolean {
+    let $start := $tfrag:doc//tei:pb[@xml:id = 'front.pb1']
+    let $chunk := frag:milestone-chunk($start, $tfrag:doc//tei:pb, $start/ancestor::tei:front, "ab")
+    return
+        $chunk/self::tei:ab and
+        $chunk/@xml:id = 'front.pb1' and
+        $chunk/@facs = 'f1' and
+        exists($chunk/tei:front) and
+        empty($chunk//tei:pb)
 };
