@@ -22,6 +22,7 @@ import module namespace tpc="http://existsolutions.com/apps/tei-publisher-lib/ts
 import module namespace tpmc="http://existsolutions.com/apps/tei-publisher-lib/ts-pmc" at "ts-pmc.xqm";
 import module namespace tdts="http://existsolutions.com/apps/tei-publisher-lib/ts-dts" at "ts-dts.xqm";
 import module namespace tmodel="http://existsolutions.com/apps/tei-publisher-lib/ts-model" at "ts-model.xqm";
+import module namespace tfrag="http://existsolutions.com/apps/tei-publisher-lib/ts-fragments" at "ts-fragments.xqm";
 
 test:suite((
   inspect:module-functions(xs:anyURI("ts-css.xqm")),
@@ -41,5 +42,6 @@ test:suite((
   inspect:module-functions(xs:anyURI("ts-odd.xqm")),
   inspect:module-functions(xs:anyURI("ts-xqgen.xqm")),
   inspect:module-functions(xs:anyURI("ts-model.xqm")),
-  inspect:module-functions(xs:anyURI("ts-markdown.xqm"))
+  inspect:module-functions(xs:anyURI("ts-markdown.xqm")),
+  inspect:module-functions(xs:anyURI("ts-fragments.xqm"))
 ))
